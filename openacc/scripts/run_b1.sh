@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 DATA=data/blobs_1M.kmf
-OUT=results/b1_seq.jsonl
+OUT=${OUT:-results/b1_seq.jsonl}
 CORE=${CORE:-2}
 
 mkdir -p data
