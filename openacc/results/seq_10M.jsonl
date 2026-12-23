@@ -1,0 +1,3 @@
+{"impl": "seq", "input": "data/blobs_10M.kmf", "n": 10000000, "d": 28, "k": 8, "iters": 3, "t_read": 0.487170, "t_total": 1.620675, "t_assign": 1.501367, "t_update": 0.119308, "t_transfer": 0.000000, "t_per_iter": 0.540225, "inertia": 7.0873238801e+09}
+{"impl": "seq", "input": "data/blobs_10M.kmf", "n": 10000000, "d": 28, "k": 64, "iters": 3, "t_read": 0.484022, "t_total": 11.910863, "t_assign": 11.766767, "t_update": 0.144095, "t_transfer": 0.000000, "t_per_iter": 3.970288, "inertia": 1.2504968870e+09}
+{"impl": "seq", "input": "data/blobs_10M.kmf", "n": 10000000, "d": 28, "k": 256, "iters": 3, "t_read": 0.493703, "t_total": 47.107427, "t_assign": 46.898070, "t_update": 0.209357, "t_transfer": 0.000000, "t_per_iter": 15.702476, "inertia": 2.6717368468e+08}

@@ -1,0 +1,16 @@
+{"impl": "acc_b2", "input": "data/blobs_10M.kmf", "n": 10000000, "d": 28, "k": 256, "iters": 5, "t_read": 0.481839, "t_total": 24.012043, "t_assign": 23.672052, "t_update": 0.339990, "t_transfer": 0.000000, "t_per_iter": 4.802409, "inertia": 2.6706936969e+08}
+
+Accelerator Kernel Timing data
+/home/nick/ceid-ne5407-hpc-project-2026-27/openacc/src/kmeans_acc.c
+  assign  NVIDIA  devicenum=0
+    time(us): 28,381,267
+    40: compute region reached 6 times
+        40: kernel launched 6 times
+            grid: [65540]  block: [128]
+             device time(us): total=27,910,649 max=4,655,450 min=4,644,781 avg=4,651,774
+            elapsed time(us): total=27,911,652 max=4,655,556 min=4,645,352 avg=4,651,942
+    40: data region reached 12 times
+        40: data copyin transfers: 12
+             device time(us): total=422,509 max=76,015 min=73 avg=35,209
+        55: data copyout transfers: 6
+             device time(us): total=48,109 max=34,171 min=2,314 avg=8,018

@@ -29,10 +29,14 @@ static void assign(int64_t n, int64_t d, int k,
                    const float *restrict x, const float *restrict c,
                    int *restrict label)
 {
-    /* TODO B2: parallelize the loop over points.
+    /* B2: the points are independent, so their loop runs on the device.
+     * nvc cannot size arrays behind C pointers, so the clauses state their
+     * shapes. There is no data region yet: x and c are copied in and label
+     * is copied out on every call.
      * Optional, after B4 (README, Section 15.3): think about which loops map
      * to gangs, workers and vector lanes, about the memory layout of x and c,
      * and about where the k * d centroid values are read from. */
+    #pragma acc parallel loop copyin(x[0:n*d], c[0:k*d]) copyout(label[0:n])
     for (int64_t i = 0; i < n; i++) {
         float best = FLT_MAX;
         int   best_c = 0;
@@ -125,7 +129,7 @@ int main(int argc, char **argv)
      * centroids must be on the host here. */
     assign(n, d, k, ds.x, c, label);
     const double J = inertia(&ds, k, c, label);
-    report("acc", &opt, &ds, &t, J);
+    report("acc_b2", &opt, &ds, &t, J);
     if (opt.output) write_results(opt.output, &ds, k, c, label);
 
     free(c); free(sum); free(count); free(label);
