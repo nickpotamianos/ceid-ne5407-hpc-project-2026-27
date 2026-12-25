@@ -4,6 +4,7 @@
 #   results/<step>_check.txt          comparison with kmeans_seq, n = 10^6, k = 64
 #   results/<step>.jsonl              n = 10^7, k = 8, 64, 256, 20 iterations, 3 runs
 #   results/<step>_acctime_k<k>.txt   kernel and transfer times (5 iterations)
+#   results/<step>_transfers.txt      every copy with its size (k = 64, 2 iterations)
 # The profiled runs are separate, so that profiling does not affect the timings.
 set -euo pipefail
 STEP=${1:?usage: run_step.sh <step>}
@@ -33,3 +34,6 @@ for k in 8 64 256; do
     NVCOMPILER_ACC_TIME=1 taskset -c "$CORE" "$BIN" -i data/blobs_10M.kmf -k "$k" -n 5 \
         > "results/${STEP}_acctime_k$k.txt" 2>&1
 done
+
+NVCOMPILER_ACC_NOTIFY=2 "$BIN" -i data/blobs_10M.kmf -k 64 -n 2 2>&1 \
+    | sed 's/file=[^ ]*\///' > "results/${STEP}_transfers.txt"

@@ -1,0 +1,30 @@
+{"impl": "acc_b3", "input": "data/blobs_10M.kmf", "n": 10000000, "d": 28, "k": 64, "iters": 5, "t_read": 0.517100, "t_total": 5.960395, "t_assign": 5.701662, "t_update": 0.213842, "t_transfer": 0.044891, "t_per_iter": 1.192079, "inertia": 1.2499321694e+09}
+
+Accelerator Kernel Timing data
+/home/nick/ceid-ne5407-hpc-project-2026-27/openacc/src/kmeans_acc.c
+  assign  NVIDIA  devicenum=0
+    time(us): 6,841,399
+    39: compute region reached 6 times
+        39: kernel launched 6 times
+            grid: [65540]  block: [128]
+             device time(us): total=6,841,399 max=1,140,476 min=1,140,013 avg=1,140,233
+            elapsed time(us): total=6,841,857 max=1,140,550 min=1,140,085 avg=1,140,309
+    39: data region reached 12 times
+/home/nick/ceid-ne5407-hpc-project-2026-27/openacc/src/kmeans_acc.c
+  main  NVIDIA  devicenum=0
+    time(us): 107,327
+    117: data region reached 2 times
+        117: data copyin transfers: 1
+             device time(us): total=61,782 max=61,782 min=61,782 avg=61,782
+    122: update directive reached 5 times
+        122: data copyin transfers: 5
+             device time(us): total=251 max=60 min=35 avg=50
+    126: update directive reached 5 times
+        126: data copyout transfers: 5
+             device time(us): total=42,799 max=31,954 min=2,495 avg=8,559
+    139: update directive reached 1 time
+        139: data copyin transfers: 1
+             device time(us): total=61 max=61 min=61 avg=61
+    141: update directive reached 1 time
+        141: data copyout transfers: 1
+             device time(us): total=2,434 max=2,434 min=2,434 avg=2,434

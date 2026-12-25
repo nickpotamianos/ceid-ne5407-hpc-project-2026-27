@@ -1,0 +1,8 @@
+upload CUDA data  kmeans_acc.c function=main line=117 device=0 threadid=1 variable=x[:d*n] bytes=1120000000
+upload CUDA data  kmeans_acc.c function=main line=122 device=0 threadid=1 variable=c[:d*(k)] bytes=7168
+download CUDA data  kmeans_acc.c function=main line=126 device=0 threadid=1 variable=label[:n] bytes=40000000
+upload CUDA data  kmeans_acc.c function=main line=122 device=0 threadid=1 variable=c[:d*(k)] bytes=7168
+download CUDA data  kmeans_acc.c function=main line=126 device=0 threadid=1 variable=label[:n] bytes=40000000
+upload CUDA data  kmeans_acc.c function=main line=139 device=0 threadid=1 variable=c[:d*(k)] bytes=7168
+download CUDA data  kmeans_acc.c function=main line=141 device=0 threadid=1 variable=label[:n] bytes=40000000
+{"impl": "acc_b3", "input": "data/blobs_10M.kmf", "n": 10000000, "d": 28, "k": 64, "iters": 2, "t_read": 0.508873, "t_total": 2.403171, "t_assign": 2.280663, "t_update": 0.087597, "t_transfer": 0.034911, "t_per_iter": 1.201586, "inertia": 1.2744885549e+09}

@@ -30,13 +30,12 @@ static void assign(int64_t n, int64_t d, int k,
                    int *restrict label)
 {
     /* B2: the points are independent, so their loop runs on the device.
-     * nvc cannot size arrays behind C pointers, so the clauses state their
-     * shapes. There is no data region yet: x and c are copied in and label
-     * is copied out on every call.
+     * B3: the data region in main() holds the arrays, so nothing is copied
+     * here. present() stops the program if one of them is missing.
      * Optional, after B4 (README, Section 15.3): think about which loops map
      * to gangs, workers and vector lanes, about the memory layout of x and c,
      * and about where the k * d centroid values are read from. */
-    #pragma acc parallel loop copyin(x[0:n*d], c[0:k*d]) copyout(label[0:n])
+    #pragma acc parallel loop present(x[0:n*d], c[0:k*d], label[0:n])
     for (int64_t i = 0; i < n; i++) {
         float best = FLT_MAX;
         int   best_c = 0;
@@ -109,27 +108,39 @@ int main(int argc, char **argv)
     acc_init(acc_get_device_type());
 #endif
 
-    /* TODO B3: keep the data on the device across iterations (a data
-     * region around this loop), and move only what must move. */
-    const double t_loop = wtime();
-    for (int it = 0; it < opt.iters; it++) {
-        double ta = wtime();
-        assign(n, d, k, ds.x, c, label);
-        double tb = wtime();
-        update(n, d, k, ds.x, label, c, sum, count);
-        double tc = wtime();
-        t.t_assign += tb - ta;
-        t.t_update += tc - tb;
-        if (opt.verbose)  /* needs c and label on the host */
-            fprintf(stderr, "iter %3d  inertia %.10e\n", it, inertia(&ds, k, c, label));
-    }
-    t.t_total = wtime() - t_loop;
+    /* B3: the arrays stay on the device for the whole loop. x is copied once,
+     * here, before the timer starts: like reading the file, it happens once
+     * and not in every iteration. update() still runs on the host, so in each
+     * iteration c goes to the device and label comes back. */
+    const float *x = ds.x;
+    #pragma acc data copyin(x[0:n*d]) create(c[0:k*d], label[0:n])
+    {
+        const double t_loop = wtime();
+        for (int it = 0; it < opt.iters; it++) {
+            double ta = wtime();
+            #pragma acc update device(c[0:k*d])
+            double tb = wtime();
+            assign(n, d, k, x, c, label);
+            double tc = wtime();
+            #pragma acc update self(label[0:n])
+            double td = wtime();
+            update(n, d, k, x, label, c, sum, count);
+            double te = wtime();
+            t.t_transfer += (tb - ta) + (td - tc);
+            t.t_assign += tc - tb;
+            t.t_update += te - td;
+            if (opt.verbose)  /* needs c and label on the host */
+                fprintf(stderr, "iter %3d  inertia %.10e\n", it, inertia(&ds, k, c, label));
+        }
+        t.t_total = wtime() - t_loop;
 
-    /* Labels of the final centroids, for checking (not timed). The final
-     * centroids must be on the host here. */
-    assign(n, d, k, ds.x, c, label);
+        /* Labels of the final centroids, for checking (not timed). */
+        #pragma acc update device(c[0:k*d])
+        assign(n, d, k, x, c, label);
+        #pragma acc update self(label[0:n])
+    }
     const double J = inertia(&ds, k, c, label);
-    report("acc_b2", &opt, &ds, &t, J);
+    report("acc_b3", &opt, &ds, &t, J);
     if (opt.output) write_results(opt.output, &ds, k, c, label);
 
     free(c); free(sum); free(count); free(label);

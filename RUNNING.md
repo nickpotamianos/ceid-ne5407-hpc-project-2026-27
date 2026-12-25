@@ -1,12 +1,13 @@
 # How to run each task
 
 The exact commands for every task finished so far, the files each one uses, and what it writes.
-The task descriptions are in the [course README](README.md). Each task has a Git tag (`b1`, `b2`, `t1`).
+The task descriptions are in the [course README](README.md). Each task has a Git tag (`b1`, `b2`, `b3`, `t1`).
 
 | Task | Command | Time on our PC | Results |
 |---|---|---|---|
 | B1 sequential baseline | `bash scripts/run_b1.sh` | 1 min | `openacc/results/b1_seq.jsonl` |
 | B2 assignment on the GPU | `bash scripts/run_step.sh b2` | 8 min | `openacc/results/b2*` |
+| B3 data kept on the GPU | `bash scripts/run_step.sh b3` | 8 min | `openacc/results/b3*` |
 | Sequential times for the speedups | `bash scripts/run_seq_10M.sh` | 1 min | `openacc/results/seq_10M.jsonl` |
 | T1 data preparation | `python prepare_data.py` | 1 min | `data/`, `results/t1_prepare_data.json` |
 
@@ -95,6 +96,35 @@ python3 tools/compare.py results/seq_1M results/acc_1M --d 28       # must end w
 | `results/b2_check.txt` | Output of the check | measured |
 | `results/b2.jsonl`, `seq_10M.jsonl` | Timings | measured |
 | `results/b2_acctime_k*.txt` | Kernel and transfer times from `NVCOMPILER_ACC_TIME=1` | measured |
+
+### B3: data kept on the GPU
+
+```bash
+bash scripts/run_step.sh b3                             # check, nine timed runs, profile, list of copies
+python3 scripts/summarize.py results/b3.jsonl --seq results/seq_10M.jsonl
+```
+
+To repeat it next to the submitted results, use another name (`run_step.sh b3_rerun`). For the B3 code
+after later steps, check out the tag `b3`.
+
+To see every copy between CPU and GPU with its size (10 seconds):
+
+```bash
+NVCOMPILER_ACC_NOTIFY=2 ./bin/kmeans_acc_gpu -i data/blobs_1M.kmf -k 64 -n 2
+```
+
+`t_transfer` in the JSON line is the time of the copies inside the iteration loop. The points are copied
+once, before the timer starts; that time is in `b3_acctime_k*.txt` (line "data copyin", 0.06 to 0.08 s).
+
+| File (in `openacc/`) | Role in B3 | Origin |
+|---|---|---|
+| `src/kmeans_acc.c` | Data region and `update` directives in `main()`, `present` in `assign()` | course skeleton, our directives |
+| `scripts/run_step.sh` | As in B2; now also saves the list of copies | ours |
+| `scripts/summarize.py` | Now also shows the transfer time | ours |
+| `results/b3_check.txt` | Output of the check | measured |
+| `results/b3.jsonl` | Timings | measured |
+| `results/b3_acctime_k*.txt` | Kernel and transfer times from `NVCOMPILER_ACC_TIME=1` | measured |
+| `results/b3_transfers.txt` | Every copy with its size, from `NVCOMPILER_ACC_NOTIFY=2` | measured |
 
 ## Part A
 

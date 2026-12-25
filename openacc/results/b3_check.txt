@@ -1,0 +1,6 @@
+{"impl": "seq", "input": "data/blobs_1M.kmf", "n": 1000000, "d": 28, "k": 64, "iters": 20, "t_read": 0.063427, "t_total": 7.801877, "t_assign": 7.708873, "t_update": 0.093001, "t_transfer": 0.000000, "t_per_iter": 0.390094, "inertia": 1.2503711100e+08}
+{"impl": "acc_b3", "input": "data/blobs_1M.kmf", "n": 1000000, "d": 28, "k": 64, "iters": 20, "t_read": 0.053057, "t_total": 2.363817, "t_assign": 2.271034, "t_update": 0.081683, "t_transfer": 0.011098, "t_per_iter": 0.118191, "inertia": 1.2503711100e+08}
+k = 64, d = 28, n = 1000000
+centroids: max |diff| = 0.000e+00, relative to max |c| = 0.000e+00
+labels:    100.0000% equal
+OK
